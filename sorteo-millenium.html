@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sorteo – Las Mañanas del Loco | Millenium 102.3</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@400;600;700&family=Barlow:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --red:    #e8001d;
+    --orange: #ff6200;
+    --yellow: #ffcc00;
+    --dark:   #0a0a0f;
+    --dark2:  #12121a;
+    --dark3:  #1c1c2a;
+    --text:   #f0f0f0;
+    --muted:  #888;
+    --card:   rgba(255,255,255,0.04);
+    --border: rgba(255,255,255,0.08);
+    --glow:   0 0 30px rgba(232,0,29,0.35);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--dark);
+    color: var(--text);
+    font-family: 'Barlow', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* ─── Background ─── */
+  .bg-noise {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+    background-size: 200px 200px; opacity: .6;
+  }
+  .bg-grid {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background-image:
+      linear-gradient(rgba(232,0,29,.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(232,0,29,.04) 1px, transparent 1px);
+    background-size: 60px 60px;
+  }
+  .bg-glow {
+    position: fixed; top: -30%; left: 50%; transform: translateX(-50%);
+    width: 900px; height: 500px; border-radius: 50%;
+    background: radial-gradient(ellipse, rgba(232,0,29,.12) 0%, transparent 70%);
+    pointer-events: none; z-index: 0;
+  }
+
+  /* ─── Header / Hero ─── */
+  header {
+    position: relative; z-index: 10;
+    display: flex; flex-direction: column; align-items: center;
+    padding: 36px 20px 28px;
+    border-bottom: 1px solid var(--border);
+    background: linear-gradient(180deg, rgba(232,0,29,.08) 0%, transparent 100%);
+  }
+  .logo-freq {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(52px, 10vw, 88px);
+    letter-spacing: 2px;
+    line-height: 1;
+    background: linear-gradient(135deg, var(--red) 0%, var(--orange) 55%, var(--yellow) 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+    filter: drop-shadow(0 0 18px rgba(232,0,29,.5));
+  }
+  .logo-name {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700; font-size: clamp(13px, 3vw, 17px);
+    letter-spacing: 6px; text-transform: uppercase;
+    color: var(--muted); margin-top: 2px;
+  }
+  .show-tag {
+    margin-top: 14px;
+    background: linear-gradient(90deg, var(--red), var(--orange));
+    color: #fff;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: clamp(15px, 3vw, 20px);
+    font-weight: 700; letter-spacing: 3px; text-transform: uppercase;
+    padding: 6px 22px; border-radius: 4px;
+    box-shadow: 0 4px 24px rgba(232,0,29,.4);
+  }
+
+  /* ─── Sound bars animation ─── */
+  .soundbars {
+    display: flex; align-items: flex-end; gap: 3px;
+    height: 28px; margin: 16px 0 0;
+  }
+  .soundbars span {
+    display: block; width: 4px; background: var(--red); border-radius: 2px;
+    animation: bar .8s ease-in-out infinite alternate;
+  }
+  .soundbars span:nth-child(1){ height:8px;  animation-delay:0s;    background: var(--orange); }
+  .soundbars span:nth-child(2){ height:20px; animation-delay:.1s; }
+  .soundbars span:nth-child(3){ height:14px; animation-delay:.2s;   background: var(--yellow); }
+  .soundbars span:nth-child(4){ height:24px; animation-delay:.05s; }
+  .soundbars span:nth-child(5){ height:10px; animation-delay:.15s;  background: var(--orange); }
+  .soundbars span:nth-child(6){ height:18px; animation-delay:.25s; }
+  .soundbars span:nth-child(7){ height:8px;  animation-delay:0s; }
+  @keyframes bar { from { transform: scaleY(.3); } to { transform: scaleY(1.1); } }
+
+  /* ─── Main layout ─── */
+  main {
+    position: relative; z-index: 10;
+    max-width: 680px; margin: 0 auto;
+    padding: 40px 20px 80px;
+  }
+
+  /* ─── Step progress ─── */
+  .steps {
+    display: flex; align-items: center; justify-content: center;
+    gap: 0; margin-bottom: 40px;
+  }
+  .step-dot {
+    display: flex; flex-direction: column; align-items: center; gap: 6px;
+    position: relative;
+  }
+  .step-circle {
+    width: 36px; height: 36px; border-radius: 50%;
+    border: 2px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Bebas Neue', sans-serif; font-size: 17px;
+    color: var(--muted); transition: all .4s;
+    background: var(--dark2);
+  }
+  .step-dot.active   .step-circle { border-color: var(--red); color: #fff; background: var(--red); box-shadow: var(--glow); }
+  .step-dot.done     .step-circle { border-color: var(--orange); color: var(--orange); }
+  .step-label {
+    font-family: 'Barlow Condensed', sans-serif; font-size: 11px;
+    letter-spacing: 2px; text-transform: uppercase;
+    color: var(--muted); transition: color .4s;
+  }
+  .step-dot.active .step-label { color: var(--red); }
+  .step-dot.done   .step-label { color: var(--orange); }
+  .step-line {
+    width: 80px; height: 2px; background: var(--border);
+    margin: 0 6px; margin-bottom: 22px;
+    transition: background .4s;
+    flex-shrink: 0;
+  }
+  .step-line.done { background: linear-gradient(90deg, var(--orange), var(--red)); }
+
+  /* ─── Cards ─── */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 32px 28px;
+    backdrop-filter: blur(10px);
+    animation: fadeUp .5s ease both;
+  }
+  @keyframes fadeUp { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:none; } }
+
+  /* ─── Quiz ─── */
+  .q-counter {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 13px; letter-spacing: 3px; text-transform: uppercase;
+    color: var(--red); margin-bottom: 8px;
+  }
+  .q-progress-bar {
+    height: 3px; background: var(--border); border-radius: 2px; margin-bottom: 24px; overflow: hidden;
+  }
+  .q-progress-fill {
+    height: 100%; background: linear-gradient(90deg, var(--red), var(--orange));
+    border-radius: 2px; transition: width .5s ease;
+  }
+  .q-text {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: clamp(20px, 4vw, 28px); font-weight: 700;
+    line-height: 1.25; margin-bottom: 28px;
+    color: #fff;
+  }
+  .options { display: flex; flex-direction: column; gap: 12px; }
+  .option-btn {
+    background: var(--dark3);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 18px; font-weight: 600; letter-spacing: .5px;
+    padding: 14px 20px;
+    border-radius: 8px;
+    text-align: left;
+    cursor: pointer;
+    transition: all .25s;
+    position: relative; overflow: hidden;
+  }
+  .option-btn::before {
+    content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px;
+    background: var(--red); transform: scaleY(0); transition: transform .25s;
+  }
+  .option-btn:hover { border-color: var(--red); background: rgba(232,0,29,.08); }
+  .option-btn:hover::before { transform: scaleY(1); }
+  .option-btn.correct { border-color: #22c55e; background: rgba(34,197,94,.12); color: #22c55e; pointer-events: none; }
+  .option-btn.correct::before { background: #22c55e; transform: scaleY(1); }
+  .option-btn.wrong   { border-color: var(--red); background: rgba(232,0,29,.12); color: var(--red); pointer-events: none; }
+  .option-btn.wrong::before { transform: scaleY(1); }
+  .option-btn.disabled { pointer-events: none; opacity: .5; }
+
+  .feedback {
+    margin-top: 20px;
+    padding: 14px 18px; border-radius: 8px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 17px; font-weight: 600;
+    display: none;
+  }
+  .feedback.show { display: block; animation: fadeUp .3s ease; }
+  .feedback.ok  { background: rgba(34,197,94,.12); border: 1px solid rgba(34,197,94,.3); color: #22c55e; }
+  .feedback.bad { background: rgba(232,0,29,.12); border: 1px solid rgba(232,0,29,.3); color: var(--red); }
+
+  .next-btn {
+    margin-top: 24px; width: 100%;
+    background: linear-gradient(90deg, var(--red), var(--orange));
+    color: #fff;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px; letter-spacing: 2px;
+    padding: 14px 0; border-radius: 8px; border: none;
+    cursor: pointer;
+    box-shadow: 0 4px 20px rgba(232,0,29,.35);
+    transition: opacity .2s, transform .2s;
+    display: none;
+  }
+  .next-btn.show { display: block; animation: fadeUp .3s ease; }
+  .next-btn:hover { opacity: .9; transform: translateY(-1px); }
+
+  /* ─── Form ─── */
+  .form-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(28px, 5vw, 40px); letter-spacing: 1px;
+    background: linear-gradient(135deg, var(--red), var(--orange));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    margin-bottom: 6px;
+  }
+  .form-sub {
+    font-size: 14px; color: var(--muted); margin-bottom: 28px;
+  }
+  .field { margin-bottom: 18px; }
+  .field label {
+    display: block;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 12px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase;
+    color: var(--muted); margin-bottom: 7px;
+  }
+  .field input {
+    width: 100%; background: var(--dark3);
+    border: 1px solid var(--border);
+    color: var(--text); font-family: 'Barlow', sans-serif; font-size: 16px;
+    padding: 13px 16px; border-radius: 8px;
+    outline: none; transition: border-color .25s, box-shadow .25s;
+  }
+  .field input:focus { border-color: var(--red); box-shadow: 0 0 0 3px rgba(232,0,29,.15); }
+  .field input::placeholder { color: var(--muted); }
+  .field input.error { border-color: var(--red); }
+
+  .submit-btn {
+    width: 100%; margin-top: 8px;
+    background: linear-gradient(90deg, var(--red), var(--orange));
+    color: #fff;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 24px; letter-spacing: 2px;
+    padding: 16px 0; border-radius: 8px; border: none;
+    cursor: pointer;
+    box-shadow: 0 4px 24px rgba(232,0,29,.4);
+    transition: opacity .2s, transform .2s;
+  }
+  .submit-btn:hover:not(:disabled) { opacity: .9; transform: translateY(-1px); }
+  .submit-btn:disabled { opacity: .5; cursor: not-allowed; }
+
+  .privacy-note {
+    margin-top: 14px; font-size: 12px; color: var(--muted);
+    text-align: center; line-height: 1.5;
+  }
+
+  /* ─── Success ─── */
+  .success-icon {
+    width: 80px; height: 80px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--red), var(--orange));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 38px; margin: 0 auto 24px;
+    box-shadow: 0 0 40px rgba(232,0,29,.4);
+    animation: pop .5s cubic-bezier(.175,.885,.32,1.275) both;
+  }
+  @keyframes pop { from{transform:scale(0);opacity:0;} to{transform:scale(1);opacity:1;} }
+  .success-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(36px, 7vw, 56px); letter-spacing: 1px;
+    text-align: center; line-height: 1;
+    background: linear-gradient(135deg, var(--red), var(--orange), var(--yellow));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    margin-bottom: 10px;
+  }
+  .success-sub {
+    text-align: center; color: var(--muted); font-size: 16px; line-height: 1.6;
+    margin-bottom: 28px;
+  }
+  .confetti-row {
+    display: flex; justify-content: center; gap: 8px; font-size: 28px;
+    animation: bounce 1s ease infinite alternate;
+  }
+  @keyframes bounce { from{transform:translateY(0)} to{transform:translateY(-8px)} }
+
+  /* ─── Eliminated ─── */
+  .elim-icon {
+    font-size: 56px; text-align: center; margin-bottom: 16px;
+  }
+  .elim-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(32px, 6vw, 48px); text-align: center;
+    color: var(--red); margin-bottom: 10px; letter-spacing: 1px;
+  }
+  .retry-btn {
+    margin-top: 20px; width: 100%;
+    background: var(--dark3); border: 1px solid var(--border);
+    color: var(--text);
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 20px; letter-spacing: 2px;
+    padding: 13px 0; border-radius: 8px;
+    cursor: pointer; transition: border-color .2s;
+  }
+  .retry-btn:hover { border-color: var(--red); }
+
+  /* ─── Already participated ─── */
+  .already-icon { font-size: 56px; text-align: center; margin-bottom: 16px; }
+  .already-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(28px, 5vw, 42px); text-align: center;
+    color: var(--orange); margin-bottom: 10px; letter-spacing: 1px;
+  }
+
+  /* ─── Saving overlay ─── */
+  .saving-overlay {
+    display: none;
+    position: fixed; inset: 0; z-index: 100;
+    background: rgba(10,10,15,.85); backdrop-filter: blur(8px);
+    align-items: center; justify-content: center; flex-direction: column; gap: 16px;
+  }
+  .saving-overlay.show { display: flex; }
+  .spinner {
+    width: 48px; height: 48px; border-radius: 50%;
+    border: 3px solid var(--border);
+    border-top-color: var(--red);
+    animation: spin .8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .saving-text {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px; letter-spacing: 3px; color: var(--text);
+  }
+
+  /* ─── Footer ─── */
+  footer {
+    position: relative; z-index: 10;
+    text-align: center; padding: 24px;
+    font-size: 12px; color: var(--muted);
+    border-top: 1px solid var(--border);
+  }
+
+  /* ─── Screens ─── */
+  .screen { display: none; }
+  .screen.active { display: block; }
+</style>
+</head>
+<body>
+
+<div class="bg-noise"></div>
+<div class="bg-grid"></div>
+<div class="bg-glow"></div>
+
+<!-- SAVING OVERLAY -->
+<div class="saving-overlay" id="savingOverlay">
+  <div class="spinner"></div>
+  <div class="saving-text">Registrando participación…</div>
+</div>
+
+<!-- HEADER -->
+<header>
+  <div class="logo-freq">102.3</div>
+  <div class="logo-name">Millenium FM • San Martín, Mendoza</div>
+  <div class="show-tag">⚡ Las Mañanas del Loco ⚡</div>
+  <div class="soundbars">
+    <span></span><span></span><span></span><span></span>
+    <span></span><span></span><span></span>
+  </div>
+</header>
+
+<!-- MAIN -->
+<main>
+
+  <!-- STEP PROGRESS -->
+  <div class="steps" id="stepBar">
+    <div class="step-dot active" id="sQuiz">
+      <div class="step-circle">1</div>
+      <div class="step-label">Preguntas</div>
+    </div>
+    <div class="step-line" id="line1"></div>
+    <div class="step-dot" id="sForm">
+      <div class="step-circle">2</div>
+      <div class="step-label">Tus datos</div>
+    </div>
+    <div class="step-line" id="line2"></div>
+    <div class="step-dot" id="sWin">
+      <div class="step-circle">3</div>
+      <div class="step-label">¡Participás!</div>
+    </div>
+  </div>
+
+  <!-- ══════ SCREEN: ALREADY ══════ -->
+  <div class="screen" id="screenAlready">
+    <div class="card" style="text-align:center">
+      <div class="already-icon">🎙️</div>
+      <div class="already-title">¡Ya estás en el sorteo!</div>
+      <p style="color:var(--muted);font-size:15px;line-height:1.6;margin-top:8px">
+        Tu participación ya fue registrada.<br>
+        Escuchá <strong style="color:var(--orange)">Las Mañanas del Loco</strong> en Millenium 102.3 San Martín para saber si sos el ganador. ¡Mucha suerte! 🤞
+      </p>
+    </div>
+  </div>
+
+  <!-- ══════ SCREEN: QUIZ ══════ -->
+  <div class="screen active" id="screenQuiz">
+    <div class="card" id="quizCard">
+      <div class="q-counter" id="qCounter">Pregunta 1 de 3</div>
+      <div class="q-progress-bar"><div class="q-progress-fill" id="qProgress" style="width:33%"></div></div>
+      <div class="q-text" id="qText"></div>
+      <div class="options" id="qOptions"></div>
+      <div class="feedback" id="qFeedback"></div>
+      <button class="next-btn" id="nextBtn" onclick="nextQuestion()">Siguiente →</button>
+    </div>
+  </div>
+
+  <!-- ══════ SCREEN: ELIMINATED ══════ -->
+  <div class="screen" id="screenElim">
+    <div class="card" style="text-align:center">
+      <div class="elim-icon">📻</div>
+      <div class="elim-title">¡Respuesta incorrecta!</div>
+      <p style="color:var(--muted);font-size:15px;line-height:1.6;margin-top:8px" id="elimMsg">
+        Esa no era la respuesta correcta. ¡Intentalo de nuevo!
+      </p>
+      <button class="retry-btn" onclick="restartQuiz()">Volver a intentarlo</button>
+    </div>
+  </div>
+
+  <!-- ══════ SCREEN: FORM ══════ -->
+  <div class="screen" id="screenForm">
+    <div class="card">
+      <div class="form-title">¡Respondiste todo!</div>
+      <p class="form-sub">Completá tus datos para ingresar al sorteo.</p>
+
+      <div class="field">
+        <label>Nombre</label>
+        <input type="text" id="fNombre" placeholder="Ej: Martín" autocomplete="given-name">
+      </div>
+      <div class="field">
+        <label>Apellido</label>
+        <input type="text" id="fApellido" placeholder="Ej: González" autocomplete="family-name">
+      </div>
+      <div class="field">
+        <label>Últimos 3 números del DNI</label>
+        <input type="tel" id="fDni" placeholder="Ej: 478" maxlength="3" inputmode="numeric" pattern="[0-9]{3}">
+      </div>
+
+      <button class="submit-btn" id="submitBtn" onclick="submitForm()">🎉 ¡Quiero participar!</button>
+      <p class="privacy-note">Tus datos se usan exclusivamente para el sorteo.<br>No se comparten con terceros.</p>
+    </div>
+  </div>
+
+  <!-- ══════ SCREEN: SUCCESS ══════ -->
+  <div class="screen" id="screenSuccess">
+    <div class="card" style="text-align:center">
+      <div class="success-icon">🏆</div>
+      <div class="success-title">¡Estás en el sorteo!</div>
+      <p class="success-sub">
+        Tu participación fue registrada exitosamente.<br>
+        Seguí escuchando <strong style="color:var(--orange)">Millenium 102.3 San Martín</strong><br>
+        para saber si sos el ganador. ¡Buena suerte!
+      </p>
+      <div class="confetti-row">🎊🎙️⚡🎊</div>
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  © Millenium 102.3 FM – Las Mañanas del Loco &nbsp;|&nbsp; San Martín, Mendoza &nbsp;|&nbsp; Sorteo sujeto a bases y condiciones
+</footer>
+
+<script>
+// ══════════════════════════════════════════════
+// CONFIGURACIÓN – reemplazá esta URL con la de
+// tu Google Apps Script Web App al publicarlo
+// ══════════════════════════════════════════════
+const SHEETS_WEBHOOK = "https://script.google.com/macros/s/TU_ID_AQUI/exec";
+
+// ══════════════════════════════════════════════
+// PREGUNTAS DEL SORTEO
+// Reemplazá estas preguntas con las reales
+// ══════════════════════════════════════════════
+const QUESTIONS = [
+  {
+    text: "¿En qué departamento de Mendoza se encuentra la ciudad de San Martín?",
+    options: ["Maipú", "Rivadavia", "San Martín", "Junín"],
+    correct: 2,
+    explanation: "San Martín es la cabecera del departamento homónimo, en el Este mendocino."
+  },
+  {
+    text: "¿Cuál es el río que atraviesa el departamento de San Martín?",
+    options: ["Río Mendoza", "Río Tunuyán", "Río Diamante", "Río Atuel"],
+    correct: 1,
+    explanation: "El Río Tunuyán atraviesa el Este mendocino y es clave para la producción vitivinícola de la zona."
+  },
+  {
+    text: "¿Por qué producto es mundialmente famosa la región del Este de Mendoza, especialmente San Martín?",
+    options: ["Aceite de oliva", "Vino y uva", "Ajo blanco", "Durazno en conserva"],
+    correct: 1,
+    explanation: "El Este mendocino es una de las zonas vitivinícolas más importantes del país, con grandes bodegas y viñedos."
+  }
+];
+
+// ══════════════════════════════════════════════
+let currentQ = 0;
+let answered = false;
+
+function show(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function setStep(step) {
+  ['sQuiz','sForm','sWin'].forEach((id,i) => {
+    const el = document.getElementById(id);
+    el.classList.remove('active','done');
+    if (i+1 < step) el.classList.add('done');
+    if (i+1 === step) el.classList.add('active');
+  });
+  ['line1','line2'].forEach((id,i) => {
+    const el = document.getElementById(id);
+    el.classList.toggle('done', i+1 < step);
+  });
+}
+
+function loadQuestion() {
+  answered = false;
+  const q = QUESTIONS[currentQ];
+  document.getElementById('qCounter').textContent =
+    `Pregunta ${currentQ+1} de ${QUESTIONS.length}`;
+  document.getElementById('qProgress').style.width =
+    `${Math.round(((currentQ+1)/QUESTIONS.length)*100)}%`;
+  document.getElementById('qText').textContent = q.text;
+
+  const container = document.getElementById('qOptions');
+  container.innerHTML = '';
+  q.options.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.textContent = opt;
+    btn.onclick = () => selectOption(i);
+    container.appendChild(btn);
+  });
+
+  const fb = document.getElementById('qFeedback');
+  fb.className = 'feedback';
+  fb.textContent = '';
+  document.getElementById('nextBtn').className = 'next-btn';
+  document.getElementById('quizCard').style.animation = 'none';
+  requestAnimationFrame(() => {
+    document.getElementById('quizCard').style.animation = '';
+  });
+}
+
+function selectOption(idx) {
+  if (answered) return;
+  answered = true;
+
+  const q = QUESTIONS[currentQ];
+  const btns = document.querySelectorAll('.option-btn');
+  btns.forEach((b, i) => {
+    b.classList.add('disabled');
+    if (i === q.correct) b.classList.add('correct');
+    if (i === idx && idx !== q.correct) b.classList.add('wrong');
+  });
+
+  const fb = document.getElementById('qFeedback');
+
+  if (idx === q.correct) {
+    fb.className = 'feedback ok show';
+    fb.innerHTML = '✅ &nbsp;¡Correcto! ' + q.explanation;
+    document.getElementById('nextBtn').className = 'next-btn show';
+  } else {
+    fb.className = 'feedback bad show';
+    fb.innerHTML = '❌ &nbsp;Incorrecto. ' + q.explanation;
+    document.getElementById('elimMsg').innerHTML =
+      `La respuesta correcta era: <strong style="color:var(--yellow)">${q.options[q.correct]}</strong>. ¡Volvé a intentarlo!`;
+    setTimeout(() => {
+      show('screenElim');
+      setStep(1);
+    }, 2200);
+  }
+}
+
+function nextQuestion() {
+  currentQ++;
+  if (currentQ >= QUESTIONS.length) {
+    show('screenForm');
+    setStep(2);
+  } else {
+    loadQuestion();
+  }
+}
+
+function restartQuiz() {
+  currentQ = 0;
+  show('screenQuiz');
+  setStep(1);
+  loadQuestion();
+}
+
+function validateForm() {
+  let ok = true;
+  ['fNombre','fApellido','fDni'].forEach(id => {
+    const el = document.getElementById(id);
+    el.classList.remove('error');
+    if (!el.value.trim()) { el.classList.add('error'); ok = false; }
+  });
+  const dni = document.getElementById('fDni').value.trim();
+  if (!/^\d{3}$/.test(dni)) {
+    document.getElementById('fDni').classList.add('error'); ok = false;
+  }
+  return ok;
+}
+
+async function submitForm() {
+  if (!validateForm()) {
+    alert('Por favor completá todos los campos correctamente.');
+    return;
+  }
+
+  const nombre   = document.getElementById('fNombre').value.trim();
+  const apellido = document.getElementById('fApellido').value.trim();
+  const dni      = document.getElementById('fDni').value.trim();
+
+  document.getElementById('submitBtn').disabled = true;
+  document.getElementById('savingOverlay').classList.add('show');
+
+  const payload = {
+    nombre, apellido, dni,
+    fecha: new Date().toLocaleString('es-AR', { timeZone: 'America/Argentina/Mendoza' })
+  };
+
+  try {
+    await fetch(SHEETS_WEBHOOK, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+  } catch (e) {
+    console.warn('Webhook error (ignorado en no-cors):', e);
+  }
+
+  // Marcar participación en localStorage
+  localStorage.setItem('millenium_participo', JSON.stringify({ nombre, apellido, dni }));
+
+  document.getElementById('savingOverlay').classList.remove('show');
+  show('screenSuccess');
+  setStep(3);
+}
+
+// ══════════════════════════════════════════════
+// INICIO
+// ══════════════════════════════════════════════
+(function init() {
+  const prev = localStorage.getItem('millenium_participo');
+  if (prev) {
+    // Ya participó
+    document.getElementById('stepBar').style.display = 'none';
+    show('screenAlready');
+  } else {
+    setStep(1);
+    loadQuestion();
+  }
+})();
+</script>
+</body>
+</html>
